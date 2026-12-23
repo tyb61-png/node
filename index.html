@@ -43,6 +43,20 @@
         <path d="M16 2v4M8 2v4M3 10h18" />
       </symbol>
       <symbol
+        id="glyph-grid"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <rect x="3" y="3" width="7" height="7" rx="1.5" />
+        <rect x="14" y="3" width="7" height="7" rx="1.5" />
+        <rect x="3" y="14" width="7" height="7" rx="1.5" />
+        <rect x="14" y="14" width="7" height="7" rx="1.5" />
+      </symbol>
+      <symbol
         id="glyph-timer"
         viewBox="0 0 24 24"
         fill="none"
@@ -129,6 +143,45 @@
         <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
         <path d="M7 11V7a5 5 0 0 1 10 0v4" />
       </symbol>
+      <symbol
+        id="glyph-volume"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="M11 5 6 9H2v6h4l5 4z" />
+        <path d="M15.54 8.46a5 5 0 0 1 0 7.07M19.07 4.93a10 10 0 0 1 0 14.14" />
+      </symbol>
+      <symbol
+        id="glyph-mute"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="M11 5 6 9H2v6h4l5 4z" />
+        <line x1="22" x2="16" y1="9" y2="15" />
+        <line x1="16" x2="22" y1="9" y2="15" />
+      </symbol>
+      <symbol
+        id="glyph-share"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <circle cx="18" cy="5" r="3" />
+        <circle cx="6" cy="12" r="3" />
+        <circle cx="18" cy="19" r="3" />
+        <path d="m8.59 13.51 6.83 3.98M15.41 6.51l-6.82 3.98" />
+      </symbol>
     </svg>
 
     <div class="app">
@@ -152,33 +205,99 @@
           </svg>
           <h1 class="app-title">생활경제 OX 퀴즈</h1>
         </div>
-        <div class="streak-badge" id="streakBadge" aria-live="polite" aria-label="현재 연속 정답">
-          <svg class="glyph" aria-hidden="true"><use href="#glyph-flame"></use></svg>
-          <span>연속 정답</span>
-          <strong id="streakNum">0</strong>
+        <div class="top-right">
+          <button type="button" class="icon-btn" id="btnMute" aria-label="효과음 끄기" aria-pressed="false">
+            <svg class="glyph" aria-hidden="true"><use id="muteIcon" href="#glyph-volume"></use></svg>
+          </button>
+          <div class="streak-badge" id="streakBadge" aria-live="polite" aria-label="연속 출석 일수">
+            <svg class="glyph" aria-hidden="true"><use href="#glyph-flame"></use></svg>
+            <span>연속 출석</span>
+            <strong id="streakNum">0</strong><span>일</span>
+          </div>
         </div>
       </header>
 
-      <nav class="tabs" role="tablist" aria-label="퀴즈 모드 선택">
-        <button type="button" class="tab" role="tab" id="tab-daily" aria-selected="true" aria-controls="quizView">
-          <svg class="glyph" aria-hidden="true"><use href="#glyph-calendar"></use></svg>오늘의 5문제
+      <nav class="tabs tabs-4" role="tablist" aria-label="메뉴 선택">
+        <button type="button" class="tab" role="tab" id="tab-today" aria-selected="true">
+          <svg class="glyph" aria-hidden="true"><use href="#glyph-calendar"></use></svg>오늘
         </button>
-        <button type="button" class="tab" role="tab" id="tab-infinite" aria-selected="false" aria-controls="quizView">
-          <svg class="glyph" aria-hidden="true"><use href="#glyph-timer"></use></svg>무한 타임어택
+        <button type="button" class="tab" role="tab" id="tab-packs" aria-selected="false">
+          <svg class="glyph" aria-hidden="true"><use href="#glyph-grid"></use></svg>주제팩
         </button>
-        <button type="button" class="tab" role="tab" id="tab-tips" aria-selected="false" aria-controls="tipsView">
-          <svg class="glyph" aria-hidden="true"><use href="#glyph-book"></use></svg>절약 팁 도감
+        <button type="button" class="tab" role="tab" id="tab-infinite" aria-selected="false">
+          <svg class="glyph" aria-hidden="true"><use href="#glyph-timer"></use></svg>타임어택
+        </button>
+        <button type="button" class="tab" role="tab" id="tab-tips" aria-selected="false">
+          <svg class="glyph" aria-hidden="true"><use href="#glyph-book"></use></svg>도감
         </button>
       </nav>
 
       <main>
-        <!-- ── Quiz view (오늘의 5문제 / 무한 타임어택) ── -->
-        <section id="quizView" aria-label="퀴즈">
+        <!-- ── 오늘 홈: 이번 달 이슈 1문제 + 내 저금통 (퀴즈 풀이 중에만 표시) ── -->
+        <section id="todayHome" class="view-stack" aria-label="오늘의 이슈와 내 저금통">
+          <article class="issue-card" id="issueCard">
+            <div class="issue-top">
+              <span class="issue-kicker">🗓️ 이번 달 놓치면 손해</span>
+              <span class="issue-done" id="issueDone" hidden>오늘 해결 ✓</span>
+            </div>
+            <p class="issue-meta" id="issueMeta"></p>
+            <h2 class="issue-title" id="issueTitle"></h2>
+            <p class="issue-desc" id="issueDesc"></p>
+            <button type="button" class="btn btn-primary btn-issue" id="btnIssue">1탭으로 바로 풀기</button>
+          </article>
+
+          <section class="card piggy-card" aria-label="내 저금통과 연속 출석">
+            <div class="piggy-head">
+              <div>
+                <p class="piggy-label">🐷 내 저금통</p>
+                <p class="piggy-amount" id="piggyAmount">₩0</p>
+                <p class="piggy-sub">배운 팁을 실천하면 아낄 수 있는 연간 절약 환산액이에요</p>
+              </div>
+            </div>
+            <div class="streak-row">
+              <span class="streak-line" id="streakLine">오늘 첫 출석 도장을 찍어 보세요</span>
+              <span class="mult-chip" id="multChip">×1.0</span>
+            </div>
+            <div class="tier-row" id="tierRow"></div>
+            <p class="checkin-note" id="checkinNote"></p>
+            <div class="repair-box" id="streakRepair" hidden>
+              <p class="repair-text" id="streakRepairText"></p>
+              <button type="button" class="btn btn-revive btn-soft repair-btn" id="btnStreakRepair">
+                📺 광고 보고 스트릭 복구
+              </button>
+            </div>
+            <button type="button" class="wrong-note-btn" id="btnWrongNote">
+              <span>📕 오답 노트 복습하기</span><strong id="wrongNoteCount">0문제</strong>
+            </button>
+          </section>
+        </section>
+
+        <!-- ── 주제팩 목록 ── -->
+        <section id="packsView" class="view-stack" aria-label="주제별 팩" hidden>
+          <div class="section-head">
+            <h2 class="section-title">주제별 팩</h2>
+            <p class="section-sub">6개 주제 · 64문항 · 한 팩당 8문제</p>
+          </div>
+          <div class="review-card">
+            <div class="review-text">
+              <p class="review-title">📕 오답 노트</p>
+              <p class="review-sub">틀린 문제가 자동으로 담겨요 · 현재 <strong id="reviewCount">0문제</strong></p>
+            </div>
+            <button type="button" class="btn btn-soft btn-sm" id="btnReviewStart">오답 노트 복습하기</button>
+          </div>
+          <div class="pack-grid" id="packGrid"></div>
+        </section>
+
+        <!-- ── Quiz view (오늘/이슈/주제팩/오답노트/무한 타임어택 공용) ── -->
+        <section id="quizView" aria-label="퀴즈" hidden>
           <div class="quiz-head">
             <h2 class="quiz-heading">
               <span id="modeLabel">오늘의 짠테크 OX 퀴즈</span> <span class="counter" id="qCounter">1/5</span>
             </h2>
-            <div class="dots" id="progressDots" aria-hidden="true"></div>
+            <div class="quiz-head-right">
+              <button type="button" class="link-btn" id="btnPackExit" hidden>← 팩 목록</button>
+              <div class="dots" id="progressDots" aria-hidden="true"></div>
+            </div>
           </div>
 
           <article class="q-card" id="qCard" style="margin-top: 10px">
@@ -191,9 +310,20 @@
               <div class="timer-track"><div class="timer-fill" id="timerFill"></div></div>
             </div>
             <p class="q-meta">
-              <span class="cat" id="qCat">현금영수증</span>
+              <span class="cat" id="qCat">연말정산·세금</span>
               <span class="q-num" id="qNum">Q1</span>
             </p>
+
+            <!-- 상황극 OX: 영수증·카톡 알림·고지서 느낌의 미니 카드 -->
+            <div class="scenario" id="scenarioCard" data-kind="chat" hidden>
+              <div class="scenario-head">
+                <span class="scenario-label" id="scenarioLabel"></span>
+                <span class="scenario-meta" id="scenarioMeta"></span>
+              </div>
+              <p class="scenario-body" id="scenarioText"></p>
+              <p class="scenario-foot">이 상황, 맞을까요?</p>
+            </div>
+
             <h3 class="q-text" id="qText"></h3>
             <div class="ox-row" id="oxRow">
               <button type="button" class="ox-btn ox-o" id="oxBtnO" data-choice="O" aria-label="O, 맞다">
@@ -211,17 +341,44 @@
         </section>
 
         <!-- ── Result view ── -->
-        <section id="resultView" aria-label="결과" hidden style="display: flex; flex-direction: column; gap: 12px">
+        <section id="resultView" class="view-stack" aria-label="결과" hidden>
           <div class="hero">
             <p class="hero-kicker" id="resultKicker">오늘의 5문제 · 결과</p>
             <p class="hero-score" id="heroScore">0/5</p>
             <p class="hero-sub" id="heroSub"></p>
             <div class="hero-grade-row">
               <span class="hero-grade-label">짠테크 등급</span>
-              <strong class="hero-grade" id="heroGrade">지갑 새내기</strong>
+              <strong class="hero-grade" id="heroGrade">짠테크 병아리</strong>
             </div>
           </div>
           <p class="grade-desc" id="gradeDesc"></p>
+
+          <!-- 공유용 한 장 결과 카드 -->
+          <section class="share-card" id="shareCard" aria-label="결과 카드">
+            <p class="share-kicker">생활경제 OX 퀴즈 · 절약 리포트</p>
+            <p class="share-grade" id="shareGrade">가계부 장인</p>
+            <p class="share-desc" id="shareDesc"></p>
+            <div class="share-metrics">
+              <div class="share-metric">
+                <span class="share-m-label">정답</span>
+                <strong class="share-m-value" id="shareScore">0/5</strong>
+              </div>
+              <div class="share-metric">
+                <span class="share-m-label">연간 절약 환산</span>
+                <strong class="share-m-value" id="shareSaved">₩0</strong>
+              </div>
+              <div class="share-metric">
+                <span class="share-m-label">예상 순위</span>
+                <strong class="share-m-value" id="shareTop">예상 상위 50%</strong>
+              </div>
+            </div>
+            <p class="share-foot">예상 순위는 점수로 계산한 재미용 추정치예요 · 실제 통계 아님</p>
+            <button type="button" class="btn btn-share" id="btnShare">
+              <svg class="glyph" aria-hidden="true"><use href="#glyph-share"></use></svg>공유하기
+            </button>
+          </section>
+
+          <p class="result-note" id="resultNote" hidden></p>
 
           <div class="card" aria-label="기록">
             <div class="stat-row">
@@ -234,7 +391,11 @@
             </div>
             <div class="stat-row">
               <span class="stat-label">모은 절약 팁</span>
-              <strong class="stat-value" id="statTips">0/15</strong>
+              <strong class="stat-value" id="statTips">0/64</strong>
+            </div>
+            <div class="stat-row">
+              <span class="stat-label">내 저금통</span>
+              <strong class="stat-value" id="statPiggy">₩0</strong>
             </div>
           </div>
 
@@ -261,33 +422,74 @@
           </div>
 
           <div class="result-actions">
-            <button type="button" class="btn btn-primary" id="btnRetry">
-              <svg class="glyph" aria-hidden="true"><use href="#glyph-rotate-ccw"></use></svg>다시 풀기
-            </button>
+            <button type="button" class="btn btn-primary" id="btnRetry">다시 풀기</button>
+            <button type="button" class="btn btn-soft" id="btnAlt" hidden>주제팩 골라 풀기</button>
             <button type="button" class="btn btn-secondary" id="btnInfinite">
               <svg class="glyph" aria-hidden="true"><use href="#glyph-timer"></use></svg>무한 타임어택 도전
             </button>
           </div>
         </section>
 
-        <!-- ── Tips encyclopedia view ── -->
-        <section id="tipsView" aria-label="절약 팁 도감" hidden style="display: flex; flex-direction: column; gap: 0">
-          <div class="card tips-summary" aria-label="학습 기록">
-            <div class="stat-row">
-              <span class="stat-label">모은 절약 팁</span>
-              <strong class="stat-value" id="tipsCount">0/15</strong>
+        <!-- ── 도감 · 시즌 · 테마 view ── -->
+        <section id="tipsView" class="view-stack" aria-label="도감과 보상" hidden>
+          <div class="sub-tabs" id="tipsSubTabs" role="tablist" aria-label="도감 메뉴">
+            <button type="button" class="sub-tab" role="tab" data-sub="tips" aria-selected="true">절약 팁 도감</button>
+            <button type="button" class="sub-tab" role="tab" data-sub="season" aria-selected="false">시즌·배지</button>
+            <button type="button" class="sub-tab" role="tab" data-sub="theme" aria-selected="false">테마</button>
+          </div>
+
+          <!-- 팁 도감 -->
+          <div id="tipsPanelTips" class="view-stack">
+            <div class="card tips-summary" aria-label="학습 기록">
+              <div class="stat-row">
+                <span class="stat-label">모은 절약 팁</span>
+                <strong class="stat-value" id="tipsCount">0/64</strong>
+              </div>
+              <div class="stat-row">
+                <span class="stat-label">지금까지 푼 문제</span>
+                <strong class="stat-value" id="tipsPlayed">0문제</strong>
+              </div>
+              <div class="stat-row">
+                <span class="stat-label">최고 연속 정답 기록</span>
+                <strong class="stat-value" id="tipsBest">0</strong>
+              </div>
             </div>
-            <div class="stat-row">
-              <span class="stat-label">지금까지 푼 문제</span>
-              <strong class="stat-value" id="tipsPlayed">0문제</strong>
+            <div class="cat-filter" id="catFilter"></div>
+            <div class="tips-grid" id="tipsGrid"></div>
+            <p class="tips-foot">
+              정보 기준 2026년 12월 · 제도와 수치는 기관 안내에 따라 달라질 수 있어요. 절약 환산액과 참고 정답률은 재미로
+              보는 추정치예요.
+            </p>
+          </div>
+
+          <!-- 월간 시즌 · 배지 -->
+          <div id="tipsPanelSeason" class="view-stack" hidden>
+            <div class="card season-card">
+              <div class="season-head">
+                <h3 class="season-title" id="seasonTitle">2026년 12월 시즌</h3>
+                <p class="season-sub" id="seasonSub"></p>
+              </div>
+              <div class="season-missions" id="seasonMissions"></div>
             </div>
-            <div class="stat-row">
-              <span class="stat-label">최고 연속 정답 기록</span>
-              <strong class="stat-value" id="tipsBest">0</strong>
+            <div class="card">
+              <div class="card-head">
+                <h3>배지 컬렉션</h3>
+                <span class="count">한정 배지 포함</span>
+              </div>
+              <div class="badge-grid" id="badgeGrid"></div>
             </div>
           </div>
-          <div class="tips-grid" id="tipsGrid"></div>
-          <p class="tips-foot">정보 기준 2026년 12월 · 제도와 조건은 기관 안내에 따라 달라질 수 있어요.</p>
+
+          <!-- 컬러 테마 -->
+          <div id="tipsPanelTheme" class="view-stack" hidden>
+            <div class="card">
+              <div class="card-head">
+                <h3>앱 컬러 테마</h3>
+                <span class="count">3종</span>
+              </div>
+              <div class="theme-grid" id="themeGrid"></div>
+            </div>
+          </div>
         </section>
       </main>
     </div>
@@ -339,7 +541,7 @@
             <div class="ad-bar-fill" id="adBarFill"></div>
           </div>
         </div>
-        <p class="ad-note">끝나면 방금 틀린 문제부터 다시 이어서 풀 수 있어요.</p>
+        <p class="ad-note" id="adNote">끝나면 방금 틀린 문제부터 다시 이어서 풀 수 있어요.</p>
       </div>
     </div>
 
