@@ -343,6 +343,7 @@ export function startApp(): void {
     heroGrade: byId<HTMLElement>('heroGrade'),
     gradeDesc: byId<HTMLElement>('gradeDesc'),
     shareGrade: byId<HTMLElement>('shareGrade'),
+    shareHook: byId<HTMLElement>('shareHook'),
     shareDesc: byId<HTMLElement>('shareDesc'),
     shareScore: byId<HTMLElement>('shareScore'),
     shareSaved: byId<HTMLElement>('shareSaved'),
@@ -1038,6 +1039,7 @@ export function startApp(): void {
     /* 공유용 한 장 결과 카드 */
     const top = estimatedTopPercent(resultRatio(s));
     ui.shareGrade.textContent = grade.name;
+    ui.shareHook.textContent = '이 퀴즈 몰라서 연 ' + won(s.savedWon) + ' 날릴 뻔… 😱';
     ui.shareDesc.textContent = grade.desc;
     ui.shareScore.textContent = s.mode === 'infinite' ? s.correct + '문제 정답' : total + '문제 중 ' + s.correct + '문제 정답';
     ui.shareSaved.textContent = won(s.savedWon);
@@ -1718,15 +1720,17 @@ export function startApp(): void {
     const scoreText =
       s.mode === 'infinite' ? s.correct + '문제 정답' : total + '문제 중 ' + s.correct + '문제 정답';
     const text =
+      '이 퀴즈 몰라서 연 ' +
+      Math.round(s.savedWon).toLocaleString('ko-KR') +
+      '원 날릴 뻔… 😱\n' +
       '[생활경제 OX 퀴즈] ' +
       grade.name +
       ' 등급 달성! ' +
       scoreText +
-      ' · 예상 연간 ' +
-      Math.round(s.savedWon).toLocaleString('ko-KR') +
-      '원 절약 · 예상 상위 ' +
+      ' · 예상 상위 ' +
       top +
-      '% (재미로 보는 추정)';
+      '% (재미로 보는 추정)\n' +
+      '하루 1분, 너도 풀어 봐 💸';
 
     try {
       if (typeof navigator.share === 'function') {

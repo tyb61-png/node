@@ -573,6 +573,7 @@ button { font-family: inherit; }
   gap: 6px;
 }
 .share-kicker { margin: 0; font-size: 11.5px; font-weight: 800; color: var(--key); letter-spacing: .02em; }
+.share-hook { margin: 2px 0 0; font-size: 15px; font-weight: 800; color: var(--text); letter-spacing: -.01em; line-height: 1.35; }
 .share-grade { margin: 2px 0 0; font-size: 28px; font-weight: 800; letter-spacing: -.02em; line-height: 1.2; }
 .share-desc { margin: 0; font-size: 13px; color: var(--quiet); }
 .share-metrics {
